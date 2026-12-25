@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
@@ -83,6 +84,7 @@ import com.metrolist.shared.settings.ExpressiveMiniPlayerButton
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.expressiveMiniPlayerButtons
+import com.metrolist.shared.ui.components.BitwaveGlassPanel
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.currentSongArtworkShape
@@ -214,208 +216,218 @@ fun ExpressiveMiniPlayer(
         onClick = onExpand,
         cornerRadius = ExpressiveMiniPlayerCornerRadius,
         expressive = true,
-        color = containerColor,
+        color = Color.Transparent,
         elevation = 3.dp,
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
-            val controlsMaxWidth = maxWidth * 0.5f
-            Row(
-                modifier = Modifier.fillMaxWidth().height(ExpressiveMiniPlayerHeight),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable
-                val artworkSize = if (showProgress) ExpressiveMiniPlayerRingedArtworkSize else 44.dp
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(44.dp),
+        Box(modifier = Modifier.fillMaxSize()) {
+            BitwaveGlassPanel(
+                modifier = Modifier.fillMaxSize(),
+                shape = RoundedCornerShape(ExpressiveMiniPlayerCornerRadius),
+                blurRadius = 18.dp,
+                containerAlpha = 0.60f,
+                borderWidth = 1.dp,
+            ) {}
+
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
+                val controlsMaxWidth = maxWidth * 0.5f
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(ExpressiveMiniPlayerHeight),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable
+                    val artworkSize = if (showProgress) ExpressiveMiniPlayerRingedArtworkSize else 44.dp
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier =
-                            Modifier
-                                .size(artworkSize)
-                                .turn { artworkShapeRotation.value }
-                                .clip(artworkShape)
-                                .then(
-                                    if (settings.expressiveMiniPlayerArtworkPlayback) {
-                                        Modifier
-                                            .tvFocusHighlight(artworkShape, scale = 1f, outlined = true)
-                                            .clickable(
-                                                enabled = playbackEnabled,
-                                                role = Role.Button,
-                                                onClickLabel = playLabel,
-                                                onClick = onTogglePlay,
-                                            ).semantics { contentDescription = playLabel }
-                                    } else {
-                                        Modifier
-                                    },
-                                ),
+                        modifier = Modifier.size(44.dp),
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier =
                                 Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer { rotationZ = -artworkShapeRotation.value },
+                                    .size(artworkSize)
+                                    .turn { artworkShapeRotation.value }
+                                    .clip(artworkShape)
+                                    .then(
+                                        if (settings.expressiveMiniPlayerArtworkPlayback) {
+                                            Modifier
+                                                .tvFocusHighlight(artworkShape, scale = 1f, outlined = true)
+                                                .clickable(
+                                                    enabled = playbackEnabled,
+                                                    role = Role.Button,
+                                                    onClickLabel = playLabel,
+                                                    onClick = onTogglePlay,
+                                                ).semantics { contentDescription = playLabel }
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                         ) {
-                            AsyncImage(
-                                url = song.previewThumbnailUrl,
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                            )
-                            // Darkens the artwork only behind the white loading indicator.
-                            if (showProgress && isLoading && active) {
-                                Box(
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier =
                                     Modifier
                                         .fillMaxSize()
-                                        .background(Color.Black.copy(alpha = 0.45f)),
+                                        .graphicsLayer { rotationZ = -artworkShapeRotation.value },
+                            ) {
+                                AsyncImage(
+                                    url = song.previewThumbnailUrl,
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop,
                                 )
-                            }
-                            if (isLoading && active) {
-                                val loadingText = stringResource(Res.string.loading)
-                                LoadingIndicator(
-                                    modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
-                                    color = if (showProgress) Color.White else onContainer,
-                                )
+                                // Darkens the artwork only behind the white loading indicator.
+                                if (showProgress && isLoading && active) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Black.copy(alpha = 0.45f)),
+                                    )
+                                }
+                                if (isLoading && active) {
+                                    val loadingText = stringResource(Res.string.loading)
+                                    LoadingIndicator(
+                                        modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
+                                        color = if (showProgress) Color.White else onContainer,
+                                    )
+                                }
                             }
                         }
+                        if (showProgress) {
+                            WavyCircularProgressIndicator(
+                                progress = progress,
+                                modifier = Modifier.requiredSize(ExpressiveMiniPlayerProgressRingSize),
+                                color = onContainer,
+                                trackColor = onContainer.copy(alpha = 0.25f),
+                                animate = active && isPlaying && !isLoading,
+                            )
+                        }
                     }
-                    if (showProgress) {
-                        WavyCircularProgressIndicator(
-                            progress = progress,
-                            modifier = Modifier.requiredSize(ExpressiveMiniPlayerProgressRingSize),
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                        Text(
+                            text = song.title,
+                            style =
+                                MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = (-0.2).sp,
+                                ),
                             color = onContainer,
-                            trackColor = onContainer.copy(alpha = 0.25f),
-                            animate = active && isPlaying && !isLoading,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = marquee,
+                        )
+                        Text(
+                            text = song.artists.displayNames(),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
+                            color = onContainer.copy(alpha = 0.7f),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = marquee,
                         )
                     }
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                    Text(
-                        text = song.title,
-                        style =
-                            MaterialTheme.typography.titleSmall.copy(
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = (-0.2).sp,
-                            ),
-                        color = onContainer,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = marquee,
-                    )
-                    Text(
-                        text = song.artists.displayNames(),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
-                        color = onContainer.copy(alpha = 0.7f),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = marquee,
-                    )
-                }
-                if (buttons.isNotEmpty()) {
-                    Spacer(Modifier.width(8.dp))
-                    Row(
-                        modifier = Modifier.widthIn(max = controlsMaxWidth).height(48.dp).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        buttons.forEach { button ->
-                            when (button) {
-                                ExpressiveMiniPlayerButton.PREVIOUS -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipPrevious,
-                                        description = stringResource(Res.string.previous),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = canSkipPrevious,
-                                        onClick = onSkipPrevious,
-                                    )
-                                }
+                    if (buttons.isNotEmpty()) {
+                        Spacer(Modifier.width(8.dp))
+                        Row(
+                            modifier = Modifier.widthIn(max = controlsMaxWidth).height(48.dp).horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            buttons.forEach { button ->
+                                when (button) {
+                                    ExpressiveMiniPlayerButton.PREVIOUS -> {
+                                        ExpressiveMiniButton(
+                                            icon = MetrolistIcons.Rounded.SkipPrevious,
+                                            description = stringResource(Res.string.previous),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = canSkipPrevious,
+                                            onClick = onSkipPrevious,
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.PLAY_PAUSE -> {
-                                    ExpressiveMiniButton(
-                                        icon =
-                                            playbackActionIcon
-                                                ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                                        description = playLabel,
-                                        background = scheme.primary,
-                                        tint = scheme.onPrimary,
-                                        enabled = playbackEnabled,
-                                        onClick = onTogglePlay,
-                                    )
-                                }
+                                    ExpressiveMiniPlayerButton.PLAY_PAUSE -> {
+                                        ExpressiveMiniButton(
+                                            icon =
+                                                playbackActionIcon
+                                                    ?: if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                            description = playLabel,
+                                            background = scheme.primary,
+                                            tint = scheme.onPrimary,
+                                            enabled = playbackEnabled,
+                                            onClick = onTogglePlay,
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.NEXT -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.Rounded.SkipNext,
-                                        description = stringResource(Res.string.next),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = canSkipNext,
-                                        onClick = onSkipNext,
-                                    )
-                                }
+                                    ExpressiveMiniPlayerButton.NEXT -> {
+                                        ExpressiveMiniButton(
+                                            icon = MetrolistIcons.Rounded.SkipNext,
+                                            description = stringResource(Res.string.next),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = canSkipNext,
+                                            onClick = onSkipNext,
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.PLAYLIST -> {
-                                    ExpressiveMiniButton(
-                                        icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
-                                        description = stringResource(Res.string.add_to_playlist),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = onAddToPlaylist != null,
-                                        onClick = {
-                                            haptics.perform(HapticEvent.PRESS)
-                                            onAddToPlaylist?.invoke()
-                                        },
-                                    )
-                                }
-
-                                ExpressiveMiniPlayerButton.SUBSCRIBE -> {
-                                    ExpressiveMiniButton(
-                                        icon =
-                                            if (isArtistSubscribed) {
-                                                MetrolistIcons.Filled.PersonRemove
-                                            } else {
-                                                MetrolistIcons.Filled.PersonAdd
+                                    ExpressiveMiniPlayerButton.PLAYLIST -> {
+                                        ExpressiveMiniButton(
+                                            icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                            description = stringResource(Res.string.add_to_playlist),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = onAddToPlaylist != null,
+                                            onClick = {
+                                                haptics.perform(HapticEvent.PRESS)
+                                                onAddToPlaylist?.invoke()
                                             },
-                                        description =
-                                            stringResource(
-                                                if (isArtistSubscribed) {
-                                                    Res.string.mini_player_unsubscribe_artist
-                                                } else {
-                                                    Res.string.mini_player_subscribe_artist
-                                                },
-                                            ),
-                                        background = scheme.onPrimary,
-                                        tint = scheme.primary,
-                                        enabled = onSubscribeToggle != null,
-                                        onClick = {
-                                            haptics.toggle(!isArtistSubscribed)
-                                            onSubscribeToggle?.invoke()
-                                        },
-                                    )
-                                }
+                                        )
+                                    }
 
-                                ExpressiveMiniPlayerButton.LIKE -> {
-                                    ExpressiveMiniButton(
-                                        icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
-                                        description =
-                                            stringResource(
-                                                if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
-                                            ),
-                                        background = scheme.onPrimary,
-                                        tint = if (isLiked) scheme.error else scheme.primary,
-                                        enabled = onLike != null,
-                                        onClick = {
-                                            haptics.toggle(!isLiked)
-                                            onLike?.invoke()
-                                        },
-                                    )
+                                    ExpressiveMiniPlayerButton.SUBSCRIBE -> {
+                                        ExpressiveMiniButton(
+                                            icon =
+                                                if (isArtistSubscribed) {
+                                                    MetrolistIcons.Filled.PersonRemove
+                                                } else {
+                                                    MetrolistIcons.Filled.PersonAdd
+                                                },
+                                            description =
+                                                stringResource(
+                                                    if (isArtistSubscribed) {
+                                                        Res.string.mini_player_unsubscribe_artist
+                                                    } else {
+                                                        Res.string.mini_player_subscribe_artist
+                                                    },
+                                                ),
+                                            background = scheme.onPrimary,
+                                            tint = scheme.primary,
+                                            enabled = onSubscribeToggle != null,
+                                            onClick = {
+                                                haptics.toggle(!isArtistSubscribed)
+                                                onSubscribeToggle?.invoke()
+                                            },
+                                        )
+                                    }
+
+                                    ExpressiveMiniPlayerButton.LIKE -> {
+                                        ExpressiveMiniButton(
+                                            icon = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                                            description =
+                                                stringResource(
+                                                    if (isLiked) Res.string.remove_from_favorites else Res.string.add_to_favorites,
+                                                ),
+                                            background = scheme.onPrimary,
+                                            tint = if (isLiked) scheme.error else scheme.primary,
+                                            enabled = onLike != null,
+                                            onClick = {
+                                                haptics.toggle(!isLiked)
+                                                onLike?.invoke()
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
