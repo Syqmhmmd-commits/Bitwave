@@ -29,48 +29,54 @@ fun BitwaveGlassPanel(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val isLight = scheme.background.red * 0.299f +
-        scheme.background.green * 0.587f +
-        scheme.background.blue * 0.114f > 0.5f
+    val isLight =
+        scheme.background.red * 0.299f +
+            scheme.background.green * 0.587f +
+            scheme.background.blue * 0.114f > 0.5f
 
-    val baseBackdrop = if (isLight) {
-        Color.White
-    } else {
-        scheme.surface
-    }
-
-    val glassColor = if (isLight) {
-        Color.White.copy(alpha = containerAlpha.coerceIn(0.58f, 0.88f))
-    } else {
-        scheme.surface.copy(alpha = containerAlpha.coerceIn(0.48f, 0.82f))
-    }
-
-    val rimBrush = Brush.verticalGradient(
-        colors = if (isLight) {
-            listOf(
-                Color.White.copy(alpha = 0.88f),
-                scheme.primary.copy(alpha = 0.20f),
-                Color.Black.copy(alpha = 0.06f),
-            )
+    val baseBackdrop =
+        if (isLight) {
+            Color.White
         } else {
-            listOf(
-                Color.White.copy(alpha = 0.28f),
-                scheme.primary.copy(alpha = 0.16f),
-                Color.White.copy(alpha = 0.05f),
-            )
-        },
-    )
+            scheme.surface
+        }
+
+    val glassColor =
+        if (isLight) {
+            Color.White.copy(alpha = containerAlpha.coerceIn(0.58f, 0.88f))
+        } else {
+            scheme.surface.copy(alpha = containerAlpha.coerceIn(0.48f, 0.82f))
+        }
+
+    val rimBrush =
+        Brush.verticalGradient(
+            colors =
+                if (isLight) {
+                    listOf(
+                        Color.White.copy(alpha = 0.88f),
+                        scheme.primary.copy(alpha = 0.20f),
+                        Color.Black.copy(alpha = 0.06f),
+                    )
+                } else {
+                    listOf(
+                        Color.White.copy(alpha = 0.28f),
+                        scheme.primary.copy(alpha = 0.16f),
+                        Color.White.copy(alpha = 0.05f),
+                    )
+                },
+        )
 
     Box(
         modifier = modifier.clip(shape),
     ) {
         Box(
-            modifier = Modifier
-                .matchParentSize()
-                .artworkBlur(
-                    radius = blurRadius,
-                    backgroundColor = baseBackdrop,
-                ),
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .artworkBlur(
+                        radius = blurRadius,
+                        backgroundColor = baseBackdrop,
+                    ),
         )
 
         Surface(
@@ -83,21 +89,24 @@ fun BitwaveGlassPanel(
         ) {}
 
         Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = if (isLight) 0.24f else 0.09f),
-                            Color.Transparent,
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors =
+                                listOf(
+                                    Color.White.copy(alpha = if (isLight) 0.24f else 0.09f),
+                                    Color.Transparent,
+                                ),
                         ),
                     ),
-                ),
         )
 
         Box(
-            modifier = Modifier
-                .then(if (contentPadding > 0.dp) Modifier.padding(contentPadding) else Modifier),
+            modifier =
+                Modifier
+                    .then(if (contentPadding > 0.dp) Modifier.padding(contentPadding) else Modifier),
             content = content,
         )
     }
