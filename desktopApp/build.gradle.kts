@@ -829,7 +829,7 @@ compose.desktop {
             }
         }
 
-        mainClass = "com.youthfx.bitwave.MainKt"
+        mainClass = "com.metrolist.desktop.MainKt"
         if (!isAndroidOnlyBuild) {
             javaHome =
                 (
