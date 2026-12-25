@@ -294,7 +294,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "com.youthfx.bitwave"
         minSdk = 24
         targetSdk = 37
         versionCode = 157
