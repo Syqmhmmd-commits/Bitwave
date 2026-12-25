@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.components.BitwaveGlassPanel
 import com.metrolist.shared.ui.components.focusOutline
 
 val LocalFloatingNavBar = compositionLocalOf { false }
@@ -102,12 +104,11 @@ private fun <T> FloatingNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
+        BitwaveGlassPanel(
             modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = FloatingBarShadow,
+            blurRadius = 16.dp,
+            containerAlpha = 0.58f,
         ) {
             Row(
                 modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
@@ -135,19 +136,29 @@ private fun <T> FloatingNavigationBar(
                 if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                 label = "floatingSearchContent",
             )
-            Surface(
-                onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
+            BitwaveGlassPanel(
+                modifier =
+                    Modifier
+                        .size(FloatingBarHeight)
+                        .then(itemModifier(separateItem.key)),
                 shape = CircleShape,
-                color = container,
-                contentColor = content,
-                shadowElevation = FloatingBarShadow,
+                blurRadius = 16.dp,
+                containerAlpha = if (selected) 0.86f else 0.58f,
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Icon(
-                        imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
-                        contentDescription = separateItem.label,
-                    )
+                Surface(
+                    onClick = { onSelect(separateItem.key) },
+                    modifier = Modifier.fillMaxSize(),
+                    shape = CircleShape,
+                    color = if (selected) container.copy(alpha = 0.72f) else Color.Transparent,
+                    contentColor = content,
+                    shadowElevation = 0.dp,
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                        Icon(
+                            imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
+                            contentDescription = separateItem.label,
+                        )
+                    }
                 }
             }
         }
