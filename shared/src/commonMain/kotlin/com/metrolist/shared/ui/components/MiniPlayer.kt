@@ -95,6 +95,7 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
+import com.metrolist.shared.ui.components.BitwaveGlassPanel
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -246,14 +247,28 @@ fun MiniPlayer(
         onClick = onExpand,
         cornerRadius = cornerRadius,
         elevation = 8.dp,
-        color = backgroundColor,
+        color = if (useSolidBlack) Color.Black else Color.Transparent,
         border =
             BorderStroke(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                color =
+                    if (useSolidBlack) {
+                        MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
+                    } else {
+                        Color.White.copy(alpha = 0.18f)
+                    },
             ),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
+            if (!useSolidBlack) {
+                BitwaveGlassPanel(
+                    modifier = Modifier.fillMaxSize(),
+                    shape = RoundedCornerShape(cornerRadius),
+                    blurRadius = if (useBlur) 22.dp else 16.dp,
+                    containerAlpha = if (useBlur || useGradient) 0.34f else 0.64f,
+                    borderWidth = 0.dp,
+                ) {}
+            }
             if (useBlur) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(
