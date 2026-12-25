@@ -100,7 +100,7 @@ object AmazonMusicPlaylistImporter {
 
     private fun parseUrl(input: String): ParsedUrl? {
         val trimmed = input.trim()
-        if (trimmed.matches(Regex("""B0[A-Z0-9]{8}"""))) {
+        if (trimmed.matches(Regex("""(?s)B0[A-Z0-9]{8}"""))) {
             return ParsedUrl(Type.ALBUM, "https://music.amazon.com/albums/$trimmed")
         }
         val absolute = if (trimmed.startsWith("music.amazon.", ignoreCase = true)) "https://$trimmed" else trimmed
@@ -211,7 +211,7 @@ object AmazonMusicPlaylistImporter {
     }
 
     private fun jsonLd(html: String): JsonObject? =
-        Regex("""<script type="application/ld\+json">(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
+        Regex("""<script type="application/ld\+json">(.*?)</script>""")
             .find(html)
             ?.let { importJson.parseToJsonElement(it.groupValues[1]).jsonObject }
 

@@ -95,7 +95,7 @@ object SpotifyUrlPlaylistImporter {
     private fun parseUrl(input: String): Pair<String, String>? {
         val trimmed = input.trim()
 
-        val playlistRegex = Regex("""spotify\.com/(?:[a-zA-Z0-9_-]+/)?playlist/([a-zA-Z0-9]+)""")
+        val playlistRegex = Regex("""(?s)spotify\.com/(?:[a-zA-Z0-9_-]+/)?playlist/([a-zA-Z0-9]+)""")
         playlistRegex.find(trimmed)?.let {
             return "playlist" to it.groupValues[1]
         }
@@ -208,7 +208,7 @@ object SpotifyUrlPlaylistImporter {
         check(response.status.isSuccess() && !html.isNullOrBlank()) { "Spotify $type not found (HTTP ${response.status.value})" }
 
         val nextData =
-            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL).find(html)?.groupValues?.get(1)
+            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""").find(html)?.groupValues?.get(1)
         return importJson
             .parseToJsonElement(checkNotNull(nextData) { "Could not parse Spotify embed payload" })
             .jsonObject["props"]

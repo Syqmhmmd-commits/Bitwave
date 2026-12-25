@@ -37,7 +37,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 private val imageSizeRegex = Regex("i/u/[a-zA-Z0-9]+/")
-private val bracketedSuffixRegex = Regex("""\s*[(\[][^)\]]*[)\]]""")
+private val bracketedSuffixRegex = Regex("""(?s)\s*[(\[][^)\]]*[)\]]""")
 private val dashSuffixRegex = Regex("""\s+-\s+.*$""")
 private val htmlTagRegex = Regex("<[^>]+>")
 
@@ -744,8 +744,7 @@ object LastFM {
     internal fun extractGalleryPhotos(html: String): List<String> {
         val gallery =
             Regex(
-                """<li[^>]*class="[^"]*image-list-item[^"]*"[^>]*>.*?<img[^>]*src="([^"]+)"[^>]*>""",
-                RegexOption.DOT_MATCHES_ALL,
+                """(?s)<li[^>]*class="[^"]*image-list-item[^"]*"[^>]*>.*?<img[^>]*src="([^"]+)"[^>]*>""",
             ).findAll(html)
                 .map { it.groupValues[1] }
                 .toList()
@@ -848,8 +847,8 @@ object LastFM {
 
             val bio =
                 html
-                    .let { page ->
-                        Regex("""truncate-4-lines[^>]*>(.*?)</(?:p|div)""", RegexOption.DOT_MATCHES_ALL)
+                    .let<String, String?> { page ->
+                        Regex("""(?s)truncate-4-lines[^>]*>(.*?)</(?:p|div)""")
                             .find(page)
                             ?.groupValues
                             ?.get(1)
@@ -866,9 +865,7 @@ object LastFM {
                     }
             val metadataItems =
                 Regex(
-                    """header-metadata-tnew-title[^>]*>\s*(\w+)\s*</h4.*?intabbr[^"]*"\s*title="([^"]+)""",
-                    RegexOption.DOT_MATCHES_ALL,
-                ).findAll(html).take(MAX_SCRAPED_MATCHES).associate { match ->
+                    """header-metadata-tnew-title[^>]*>\s*(\w+)\s*</h4.*?intabbr[^"]*"\s*title="([^"]+)""").findAll(html).take(MAX_SCRAPED_MATCHES).associate { match ->
                     match.groupValues[1].lowercase() to match.groupValues[2]
                 }
             val listeners = metadataItems["listeners"]

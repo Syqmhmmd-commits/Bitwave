@@ -105,14 +105,13 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.stringResource
 
 val COOKIE_REGEX =
-    Regex("""\*\*\*INNERTUBE COOKIE\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    Regex("""(?si)\*\*\*INNERTUBE COOKIE\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""")
 val VISITOR_DATA_REGEX =
-    Regex("""\*\*\*VISITOR DATA\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    Regex("""(?si)\*\*\*VISITOR DATA\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""")
 val DATASYNC_ID_REGEX =
-    Regex("""\*\*\*DATASYNC ID\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    Regex("""(?si)\*\*\*DATASYNC ID\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""")
 val AUTH_USER_REGEX =
-    Regex(
-        """(?:\*\*\*AUTH USER\*\*\*|x-goog-authuser|X-Goog-AuthUser|SESSION_INDEX)["']?\s*[:=]?\s*["']?([0-9]+)""",
+    Regex("""(?si)(?:\*\*\*AUTH USER\*\*\*|x-goog-authuser|X-Goog-AuthUser|SESSION_INDEX)["']?\s*[:=]?\s*["']?([0-9]+)""",
         setOf(RegexOption.IGNORE_CASE),
     )
 private val ACCOUNT_NAME_REGEX = tokenFieldRegex("ACCOUNT NAME")
@@ -251,7 +250,7 @@ fun sanitizeAuthUser(authUser: String): String = authUser.filter { it.isDigit() 
 fun hasAuthCookie(cookie: String): Boolean = hasSupportedYouTubeAuthCookie(cookie)
 
 private fun tokenFieldRegex(name: String) =
-    Regex("""\*\*\*$name\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+    Regex("""\*\*\*$name\*\*\*[ \t]*=?[ \t]*(.*?)(?=\n\*\*\*|$)""")
 
 private fun Regex.tokenField(token: String): String? = find(token)?.groupValues?.get(1)?.trim()
 

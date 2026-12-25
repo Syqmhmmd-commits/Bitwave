@@ -9,7 +9,7 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.serialization.Serializable
 
-private val lineBreakTagRegex = Regex("""<(?:br\b[^>]*|/?(?:p|div)\b[^>]*)>""")
+private val lineBreakTagRegex = Regex("""(?s)<(?:br\b[^>]*|/?(?:p|div)\b[^>]*)>""")
 private val anyTagRegex = Regex("<[^>]*>")
 private val htmlEntityRegex = Regex("""&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);""")
 
@@ -36,7 +36,7 @@ internal fun parsePhotoUploadDate(text: String): LocalDate? = PHOTO_UPLOAD_DATE_
 
 internal fun parsePhotoDetails(html: String): LastFmPhotoDetails? {
     fun section(className: String): String? =
-        Regex("""<(h3|p|div)\b[^>]*class=["'][^"']*\b$className\b[^"']*["'][^>]*>(.*?)</\1>""", RegexOption.DOT_MATCHES_ALL)
+        Regex("""<(h3|p|div)\b[^>]*class=["'][^"']*\b$className\b[^"']*["'][^>]*>(.*?)</\1>""")
             .find(html)
             ?.groupValues
             ?.get(2)
@@ -46,7 +46,7 @@ internal fun parsePhotoDetails(html: String): LastFmPhotoDetails? {
     val uploadedBy = section("gallery-image-uploaded-by")
     val author =
         uploadedBy?.let {
-            Regex("""<a\b[^>]*href=["']/user/([^/"'?#]+)["'][^>]*>(.*?)</a>""", RegexOption.DOT_MATCHES_ALL).find(it)
+            Regex("""(?s)<a\b[^>]*href=["']/user/([^/"'?#]+)["'][^>]*>(.*?)</a>""").find(it)
         }
     val username = author?.groupValues?.get(1)?.decodeURLQueryComponent()
     val date =

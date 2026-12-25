@@ -64,7 +64,7 @@ object TidalPlaylistImporter {
     private fun parseUrl(input: String): Pair<Type, String>? {
         val trimmed = input.trim()
 
-        val playlistRegex = Regex("""tidal\.com(?:/browse)?/playlist/([a-f0-9-]+)""", RegexOption.IGNORE_CASE)
+        val playlistRegex = Regex("""(?s)tidal\.com(?:/browse)?/playlist/([a-f0-9-]+)""", RegexOption.IGNORE_CASE)
         playlistRegex.find(trimmed)?.let {
             return Type.PLAYLIST to it.groupValues[1]
         }
@@ -205,7 +205,7 @@ object TidalPlaylistImporter {
         albumName: String? = null,
     ): List<PlaylistImportManager.CsvTrack> {
         val nextData =
-            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
+            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""")
                 .find(html) ?: return emptyList()
         val pageProps =
             importJson
@@ -276,13 +276,13 @@ object TidalPlaylistImporter {
     ): ImportedPlaylistData? {
         val metadata = embedMetadata(html) ?: return null
         val list =
-            Regex("""<media-item-list\b[^>]*>(.*?)</media-item-list\s*>""", RegexOption.DOT_MATCHES_ALL)
+            Regex("""(?s)<media-item-list\b[^>]*>(.*?)</media-item-list\s*>""")
                 .findAll(html)
                 .singleOrNull()
                 ?.groupValues
                 ?.get(1)
                 ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
-        val entries = Regex("""<list-item\b([^>]*)>""").findAll(list).toList()
+        val entries = Regex("""(?s)<list-item\b([^>]*)>""").findAll(list).toList()
         if (entries.size >= EMBED_TRACK_LIMIT) throw ImportException(ImportErrorKey.IncompleteSource)
         if (entries.isEmpty() || Regex("""</list-item\s*>""").findAll(list).count() != entries.size) {
             throw ImportException(ImportErrorKey.IncompleteSource)
@@ -298,7 +298,7 @@ object TidalPlaylistImporter {
             }
         if (metadata.keys != ids.toSet()) throw ImportException(ImportErrorKey.IncompleteSource)
         val heading =
-            Regex("""<h1\b[^>]*>.*?</h1\s*>""", RegexOption.DOT_MATCHES_ALL).findAll(html).singleOrNull()?.value
+            Regex("""<h1\b[^>]*>.*?</h1\s*>""").findAll(html).singleOrNull()?.value
                 ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
         val title =
             parseXml(heading).textContent.trim().takeIf(String::isNotEmpty)
